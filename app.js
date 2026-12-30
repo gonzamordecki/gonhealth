@@ -350,6 +350,19 @@ document.addEventListener('visibilitychange', () => {
   lastToday = today(); render();
 });
 
+// Si hay otra pestaña abierta, no pisar lo que guardó.
+addEventListener('storage', e => { if (e.key === KEY || e.key === null) { db = load(); render(); } });
+
+// Solo en la Mac: toma el plan del archivo local (no está en el repositorio).
+async function loadLocalPlan() {
+  if (!['127.0.0.1', 'localhost'].includes(location.hostname)) return;
+  try {
+    const d = await (await fetch('mi-plan.json', { cache: 'no-store' })).json();
+    if (validPlan(d.plan) && JSON.stringify(d.plan) !== JSON.stringify(db.plan)) { db.plan = d.plan; save(); }
+  } catch {}
+}
+loadLocalPlan();
+
 navigator.storage?.persist?.();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 render();

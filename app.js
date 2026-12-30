@@ -166,8 +166,9 @@ function drawPicker() {
     const exact = hits.some(c => norm(c.f.n) === q);
     html = !food && exact ? '' : `<div class="chips">${hits.slice(0, 12).map(c => c.html).join('')}${food && !exact ? `<button type="button" class="chip" data-act="pickCustom">+ Agregar “${esc(typed)}”</button>` : ''}</div>`;
   } else {
-    const opened = new Set([...document.querySelectorAll('#picker details[open]')].map(d => d.dataset.name));
-    html = all.map(({ g, chips }) => `<details data-name="${esc(g.name)}"${opened.has(g.name) || sheet.groups.length === 1 ? ' open' : ''}><summary>${esc(g.name)}</summary><div class="chips">${chips.map(c => c.html).join('')}</div></details>`).join('');
+    const was = new Map([...document.querySelectorAll('#picker details')].map(d => [d.dataset.name, d.open]));
+    const isOpen = n => was.get(n) ?? (n === 'Favoritos' || sheet.groups.length === 1);
+    html = all.map(({ g, chips }) => `<details data-name="${esc(g.name)}"${isOpen(g.name) ? ' open' : ''}><summary>${esc(g.name)}</summary><div class="chips">${chips.map(c => c.html).join('')}</div></details>`).join('');
   }
   $('#picker').innerHTML = html;
 }
